@@ -1,0 +1,5 @@
+{
+  "name": "QueueLess",
+  "description": "A smart digital queue management system for businesses and customers to manage queues remotely and efficiently.",
+  "requestFramePermissions": ["geolocation", "camera"]
+}

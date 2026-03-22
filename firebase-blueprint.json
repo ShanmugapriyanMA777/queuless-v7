@@ -1,0 +1,134 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Application user profile",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "fcmToken": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "owner", "admin"] },
+        "status": { "type": "string", "enum": ["active", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "notificationPreferences": {
+          "type": "object",
+          "properties": {
+            "push": { "type": "boolean" },
+            "email": { "type": "boolean" },
+            "sms": { "type": "boolean" }
+          }
+        }
+      },
+      "required": ["uid", "name", "email", "role"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Push notification for users",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "read", "createdAt"]
+    },
+    "Organisation": {
+      "title": "Organisation",
+      "description": "Business or service provider",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["Hospital", "Bank", "Shop", "Service Center"] },
+        "description": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "state": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" }
+          }
+        },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "type", "approvalStatus"]
+    },
+    "Queue": {
+      "title": "Queue",
+      "description": "Live queue state for an organisation",
+      "type": "object",
+      "properties": {
+        "organisationId": { "type": "string" },
+        "currentToken": { "type": "integer" },
+        "lastToken": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organisationId", "currentToken", "lastToken"]
+    },
+    "QueueUser": {
+      "title": "QueueUser",
+      "description": "User's position in a specific queue",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "organisationId": { "type": "string" },
+        "token": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "next", "serving", "completed", "cancelled"] },
+        "joinedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "organisationId", "token", "status"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Services offered by an organisation",
+      "type": "object",
+      "properties": {
+        "organisationId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "providerName": { "type": "string" },
+        "details": { "type": "string" },
+        "timing": { "type": "string" }
+      },
+      "required": ["organisationId", "serviceName"]
+    },
+    "KYC": {
+      "title": "KYC",
+      "description": "Owner verification details",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "pan": { "type": "string" },
+        "gst": { "type": "string" },
+        "idProofUrl": { "type": "string" },
+        "bankDetails": {
+          "type": "object",
+          "properties": {
+            "accountHolder": { "type": "string" },
+            "bankName": { "type": "string" },
+            "accountNumber": { "type": "string" },
+            "ifsc": { "type": "string" }
+          }
+        }
+      },
+      "required": ["ownerId", "pan", "bankDetails"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/organisations/{orgId}": { "schema": "Organisation", "description": "Business details" },
+    "/queues/{orgId}": { "schema": "Queue", "description": "Live queue status" },
+    "/queueUsers/{queueUserId}": { "schema": "QueueUser", "description": "User queue entries" },
+    "/services/{serviceId}": { "schema": "Service", "description": "Organisation services" },
+    "/kyc/{ownerId}": { "schema": "KYC", "description": "Owner KYC and bank details" },
+    "/notifications/{notificationId}": { "schema": "Notification", "description": "User notifications" }
+  }
+}
